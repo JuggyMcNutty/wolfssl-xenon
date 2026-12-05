@@ -7,7 +7,7 @@ project(wolfssl_xsdk_checks C)
 
 add_subdirectory(../.. wolfssl)
 
-# TLS 1.3 to public hosts, with cacert.pem beside the title.
+# TLS to public hosts, with cacert.pem beside the title.
 add_executable(tls_check tls_check.c)
 target_link_libraries(tls_check PRIVATE wolfssl)
 if(XSDK)

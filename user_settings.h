@@ -1,6 +1,6 @@
-/* wolfSSL's settings for the Xbox 360 through xsdk (docs/README-xsdk.md). Under xsdk's __XSDK__,
- * everything else is wolfSSL's default: TLS 1.3 and 1.2, ECC, AES-GCM, ChaCha20-Poly1305, SHA-2 and
- * SHA-3, ML-KEM hybrids. */
+/* wolfSSL's settings for the Xbox 360 through xsdk (docs/README-xsdk.md), under xsdk's __XSDK__:
+ * CMake's default build (TLS 1.3 and 1.2, ECC, RSA, AES-GCM, ChaCha20-Poly1305, SHA-2 and SHA-3, ML-KEM
+ * hybrids), with the console's platform in place of the host's. */
 #ifndef USER_SETTINGS_H
 #define USER_SETTINGS_H
 
@@ -74,7 +74,7 @@
 	#define HAVE_PTHREAD
 	/* tls13.c calls gettimeofday but only includes <sys/time.h> on a few OSes. */
 	#include <sys/time.h>
-	/* Timing-attacking resistance; the default configuration's #warning demands it under -Werror. */
+	/* Timing-attack resistance; the default configuration's #warning demands it under -Werror. */
 	#define TFM_TIMING_RESISTANT
 	#define ECC_TIMING_RESISTANT
 	#define WC_RSA_BLINDING

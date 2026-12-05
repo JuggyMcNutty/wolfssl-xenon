@@ -233,8 +233,9 @@ This library contains implementation for the random number generator.
     #include "cyhal_trng.h" /* Infineon/Cypress HAL RNG implementation */
 #elif defined(WOLFSSL_MAX3266X) || defined(WOLFSSL_MAX3266X_OLD)
     #include "wolfssl/wolfcrypt/port/maxim/max3266x.h"
-#elif defined(__XSDK__)
-    #include <unistd.h>
+#elif defined(__XSDK__) && !defined(CUSTOM_RAND_GENERATE_SEED) && \
+    !defined(CUSTOM_RAND_GENERATE_SEED_OS)
+    #include <unistd.h> /* getentropy */
 #else
     #include <errno.h>
     #if defined(WOLFSSL_GETRANDOM) || defined(HAVE_GETRANDOM)
@@ -7911,10 +7912,12 @@ int wc_NoiseSrc_SelfTest(wc_NoiseSrc* src)
 
 
 /* Begin wc_GenerateSeed Implementations */
-#if defined(__XSDK__)
+#if defined(__XSDK__) && !defined(CUSTOM_RAND_GENERATE_SEED) && \
+    !defined(CUSTOM_RAND_GENERATE_SEED_OS)
 
-    /* Xbox 360: xsdk's getentropy reads the kernel's RNG, 256 bytes a call (docs/README-xsdk.md).
-     * In Xenia that source returns the same bytes every time, so keys made there are for testing only. */
+    /* Xbox 360: xsdk's getentropy reads the kernel's XeCryptRandom, 256 bytes a call
+     * (docs/README-xsdk.md); an app's own seed, by the CUSTOM_RAND_ macros, comes first. In Xenia
+     * that source is a fixed byte, so keys made there are for testing only. */
     int wc_GenerateSeed(OS_Seed* os, byte* output, word32 sz)
     {
         (void)os;

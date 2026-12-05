@@ -2,7 +2,7 @@
 
 wolfSSL for the Xbox 360 through [xsdk](https://github.com/xenosworks/xsdk), a homebrew SDK that builds titles
 for the console's retail kernel. This is wolfSSL v5.9.4-stable (upstream commit 30b462553c); the port's changes
-are on the `xenon` branch, and the base tag is the branch's single first commit.
+are on the `xenon` branch, after its first commit, which is that release's tree as it was.
 
 ## Building
 
@@ -13,8 +13,8 @@ cmake -S. -Bbuild-xsdk -GNinja -DCMAKE_TOOLCHAIN_FILE=<xsdk>/cmake/xsdk.cmake -D
 cmake --build build-xsdk
 ```
 
-The library builds static, as does `wolfcrypt/benchmark/benchmark`. `wolfcrypt/test/testwolfcrypt` is a title
-(`.xex`), wolfCrypt's own test suite; `programs/xsdk` builds `tls_check`, a title that checks TLS against public hosts
+The library builds static, as does `wolfcrypt/benchmark/benchmark`. `wolfcrypt/test/wolfcrypttest.xex` is a
+title, wolfCrypt's own test suite; `programs/xsdk` builds `tls_check`, a title that checks TLS against public hosts
 (TLS 1.3 to example.com; badssl.com's good and bad certificates, over TLS 1.2), with `cacert.pem` beside it:
 
 ```bash
@@ -39,7 +39,7 @@ Build against xsdk 9e6de98.
 -   Sockets are xsdk's POSIX sockets, IPv4 only.
 -   Cell is a 64-bit CPU on a 32-bit ABI: xsdk's GCC defines `__ppc64__`, which wolfSSL's platform detection
     would count as a 64-bit target, so `user_settings.h` says `WC_32BIT_CPU`.
--   The default configuration's `#warning` about timing-attacking resistance is fatal under `-Werror`, so
+-   The default configuration's `#warning` about timing-attack resistance is fatal under `-Werror`, so
     `user_settings.h` takes `TFM_TIMING_RESISTANT`, `ECC_TIMING_RESISTANT` and `WC_RSA_BLINDING`.
 -   Root certificates are the title's to bring. `programs/xsdk/cacert.pem` is Mozilla's bundle as curl publishes
     it (https://curl.se/docs/caextract.html, MPL 2.0), data as of 2026-09-25.
