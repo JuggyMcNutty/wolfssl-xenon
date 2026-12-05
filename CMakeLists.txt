@@ -2874,6 +2874,10 @@ if(WOLFSSL_LINUX_KM)
 else()
     set(EXAMPLES_DEFAULT "yes")
 endif()
+# The examples include wolfssl/test.h, which wants sys/ioctl.h; the console has none (docs/README-xsdk.md).
+if(XSDK)
+    set(EXAMPLES_DEFAULT "no")
+endif()
 
 add_option("WOLFSSL_EXAMPLES"
     "Enable examples (default: enabled)"
@@ -2990,9 +2994,14 @@ else()
     endif()
 endif()
 
+# The Xbox 360 port takes user_settings.h from the source root (docs/README-xsdk.md).
+set(WOLFSSL_USER_SETTINGS_DEFAULT "no")
+if(XSDK)
+    set(WOLFSSL_USER_SETTINGS_DEFAULT "yes")
+endif()
 add_option("WOLFSSL_USER_SETTINGS"
     "Use your own user_settings.h and do not add Makefile CFLAGS (default: disabled)"
-    "no" "yes;no")
+    ${WOLFSSL_USER_SETTINGS_DEFAULT} "yes;no")
 
 add_option("WOLFSSL_USER_SETTINGS_ASM"
     "Enable use of user_settings_asm.h in assembly files (default: disabled)"
@@ -4350,9 +4359,14 @@ if(WOLFSSL_USER_SETTINGS_ASM)
     endif()
 endif()
 
+# CMake's config.h would redefine what user_settings.h sets (docs/README-xsdk.md).
+set(WOLFSSL_CONFIG_H_DEFAULT "yes")
+if(XSDK)
+    set(WOLFSSL_CONFIG_H_DEFAULT "no")
+endif()
 add_option("WOLFSSL_CONFIG_H"
     "Enable generation of config.h and define HAVE_CONFIG_H (default: enabled)"
-    "yes" "yes;no")
+    ${WOLFSSL_CONFIG_H_DEFAULT} "yes;no")
 
 if(WOLFSSL_CONFIG_H)
     add_definitions("-DHAVE_CONFIG_H")
@@ -4871,6 +4885,14 @@ if(WOLFSSL_CRYPT_TESTS)
                  testwolfcrypt)
     if(WOLFSSL_CRYPT_TESTS_HELP)
         target_compile_options(wolfcrypttest PRIVATE "-DHAVE_WOLFCRYPT_TEST_OPTIONS")
+    endif()
+    if(XSDK)
+        # xsdk's GCC defines __unix__, which turns on the RNG lock tests that need pipe(); the console has none.
+        target_compile_options(wolfcrypttest PRIVATE "-U__unix__" "-U__unix")
+        # The suite's keys and certificates built in, not read from ./certs (which isn't beside the .xex).
+        target_compile_definitions(wolfcrypttest PRIVATE NO_FILESYSTEM USE_CERT_BUFFERS_2048
+            USE_CERT_BUFFERS_256 USE_CERT_BUFFERS_25519)
+        xsdk_add_xex(wolfcrypttest)
     endif()
     add_test(NAME wolfcrypttest
              COMMAND $<TARGET_FILE:wolfcrypttest>
