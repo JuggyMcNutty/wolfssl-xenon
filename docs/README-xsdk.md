@@ -14,8 +14,8 @@ cmake --build build-xsdk
 ```
 
 The library builds static, as does `wolfcrypt/benchmark/benchmark`. `wolfcrypt/test/testwolfcrypt` is a title
-(`.xex`), wolfCrypt's own test suite; `programs/xsdk` builds `tls_check`, a title that checks TLS 1.3 against
-public hosts:
+(`.xex`), wolfCrypt's own test suite; `programs/xsdk` builds `tls_check`, a title that checks TLS against public hosts
+(TLS 1.3 to example.com; badssl.com's good and bad certificates, over TLS 1.2), with `cacert.pem` beside it:
 
 ```bash
 cmake -Sprograms/xsdk -Bbuild-xsdk-check -GNinja -DCMAKE_TOOLCHAIN_FILE=<xsdk>/cmake/xsdk.cmake \
@@ -27,9 +27,13 @@ Build against xsdk 9e6de98.
 
 ## Notes
 
--   TLS 1.3 and 1.2, ECC, AES-GCM, ChaCha20-Poly1305: wolfSSL's defaults, which `user_settings.h` carries,
-    as the build takes it instead of its own options (`WOLFSSL_USER_SETTINGS`), plus `KEEP_PEER_CERT` and
-    `OPENSSL_EXTRA_X509_SMALL` for the check title's certificate checks.
+-   TLS 1.3 and 1.2, ECC, AES-GCM, ChaCha20-Poly1305, SHA-2 and SHA-3, ML-KEM hybrids: CMake's defaults,
+    which `user_settings.h` carries, as the build takes it instead of its own options
+    (`WOLFSSL_USER_SETTINGS`), plus `KEEP_PEER_CERT` and `OPENSSL_EXTRA_X509_SMALL` for the check title's
+    certificate checks and `WOLFSSL_ALT_CERT_CHAINS` for cross-signed roots. Left to themselves those settings
+    would leave out SHA-384 and SHA-512 and stop numbers at 3072 bits, and today's chains need both: ISRG Root
+    X1 is a 4096-bit RSA key, so `user_settings.h` says `SP_INT_BITS 4096`.
+-   Certificates are checked against the console's clock, which has to be right.
 -   Random numbers come from xsdk's `getentropy`, which takes them from the kernel (`wolfcrypt/src/random.c`).
     In Xenia that source returns the same bytes every time, so keys made there aren't secret.
 -   Sockets are xsdk's POSIX sockets, IPv4 only.
